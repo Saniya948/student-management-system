@@ -8,7 +8,9 @@ import sys
 
 import auth
 import database
-
+import students
+import grades
+import reports
 
 def ask(prompt):
     """Read one line of input."""
@@ -53,11 +55,146 @@ def run_menu(title, options, connection, user):
             print(f"Error: {error}")
 
 
-STUDENT_OPTIONS = []
+def pick_student(connection):
+    """Ask for a student number and return that student."""
+    student = students.get_student_by_number(connection, ask("Student number: "))
+    if student is None:
+        raise ValueError("Student not found")
+    return student
 
-LECTURER_OPTIONS = []
 
-ADMIN_OPTIONS = []
+def show_student(student):
+    """Print one student profile."""
+    print(f"  Student number : {student['student_number']}")
+    print(f"  Name           : {student['full_name']}")
+    print(f"  Email          : {student['email']}")
+    print(f"  Programme      : {student['programme']} (year {student['year']})")
+
+
+def view_my_profile(connection, user):
+    student = students.get_student_by_user(connection, user["id"])
+    if student is None:
+        print("No student profile is linked to this account.")
+        return
+    show_student(student)
+
+
+def admin_list_students(connection, user):
+    auth.require_role(user, "admin", "lecturer")
+    for student in students.list_students(connection):
+        print(f"  {student['student_number']:<6}{student['full_name']:<20}{student['programme'] or '':<14}year {student['year']}")
+
+
+def admin_add_student(connection, user):
+    auth.require_role(user, "admin")
+    number, name, email = ask("Student number: "), ask("Full name: "), ask("Email: ")
+    programme, year, username = ask("Programme: "), ask("Year (1-6): "), ask("Username for the student: ")
+    students.add_student(connection, number, name, email, programme, year, username, read_password())
+    print("Student added.")
+
+
+def admin_update_student(connection, user):
+    auth.require_role(user, "admin")
+    student = pick_student(connection)
+    field = ask("Field to change (full_name, email, programme, year): ")
+    value = ask("New value: ")
+    students.update_student(connection, student["id"], **{field: int(value) if field == "year" else value})
+    print("Profile updated.")
+
+
+def admin_unlock_account(connection, user):
+    auth.require_role(user, "admin")
+    print("Account unlocked." if auth.unlock_user(connection, ask("Username to unlock: ")) else "No such user.")
+
+
+def pick_module(connection):
+    """Ask for a module code and return that module."""
+    module = grades.get_module_by_code(connection, ask("Module code: "))
+    if module is None:
+        raise ValueError("Module not found")
+    return module
+
+
+def view_my_results(connection, user):
+    student = students.get_student_by_user(connection, user["id"])
+    results = grades.get_student_results(connection, student["id"]) if student else []
+    if not results:
+        print("No marks have been recorded for you yet.")
+    for row in results:
+        print(f"  {row['code']:<8}{row['title']:<30}{row['mark']:>6.1f}  {grades.classify(row['mark'])}")
+
+
+def lecturer_list_modules(connection, user):
+    for module in grades.list_modules(connection):
+        print(f"  {module['code']:<8}{module['title']}")
+
+
+def lecturer_record_grade(connection, user):
+    auth.require_role(user, "lecturer")
+    student, module = pick_student(connection), pick_module(connection)
+    action = grades.record_grade(connection, student["id"], module["id"], ask("Mark (0-100): "), user["id"])
+    print(f"Grade {action}.")
+
+
+def lecturer_module_results(connection, user):
+    auth.require_role(user, "lecturer", "admin")
+    module = pick_module(connection)
+    for row in grades.get_module_results(connection, module["id"]):
+        print(f"  {row['student_number']:<6}{row['full_name']:<20}{row['mark']:>6.1f}")
+
+
+def lecturer_upload_csv(connection, user):
+    auth.require_role(user, "lecturer")
+    summary = grades.upload_grades_csv(connection, ask("Path of the CSV file: "), user["id"])
+    print(f"Added: {summary['added']}  Updated: {summary['updated']}  Rejected: {len(summary['rejected'])}")
+    for line_number, reason in summary["rejected"]:
+        print(f"  line {line_number}: {reason}")
+
+
+def view_my_transcript(connection, user):
+    student = students.get_student_by_user(connection, user["id"])
+    if student is None:
+        print("No student profile is linked to this account.")
+        return
+    print(reports.student_transcript(connection, student["id"]))
+
+
+def show_class_report(connection, user):
+    auth.require_role(user, "lecturer", "admin")
+    module = pick_module(connection)
+    print(reports.format_module_report(module, reports.module_report(connection, module["id"])))
+    if ask("Export to a CSV file? (y/n): ").lower() == "y":
+        path = f"{module['code']}_report.csv"
+        print(f"{reports.export_module_report_csv(connection, module['id'], path)} rows written to {path}")
+
+
+def admin_student_transcript(connection, user):
+    auth.require_role(user, "admin")
+    print(reports.student_transcript(connection, pick_student(connection)["id"]))
+
+
+STUDENT_OPTIONS = [
+    ("View my profile", view_my_profile),
+    ("View my results", view_my_results),
+    ("View my transcript", view_my_transcript),
+]
+
+LECTURER_OPTIONS = [
+    ("List modules", lecturer_list_modules),
+    ("Record a grade", lecturer_record_grade),
+    ("View module results", lecturer_module_results),
+    ("Upload grades from a CSV file", lecturer_upload_csv),
+    ("Class report", show_class_report),
+]
+
+ADMIN_OPTIONS = [
+    ("List students", admin_list_students),
+    ("Add a student", admin_add_student),
+    ("Update a student's profile", admin_update_student),
+    ("Unlock a user account", admin_unlock_account),
+    ("View a student's transcript", admin_student_transcript),
+    ("Class report", show_class_report),
+]
 
 MENUS = {"student": STUDENT_OPTIONS, "lecturer": LECTURER_OPTIONS, "admin": ADMIN_OPTIONS}
 
