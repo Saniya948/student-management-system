@@ -9,6 +9,7 @@ import sys
 import auth
 import database
 import students
+import grades
 
 def ask(prompt):
     """Read one line of input."""
@@ -105,11 +106,61 @@ def admin_unlock_account(connection, user):
     print("Account unlocked." if auth.unlock_user(connection, ask("Username to unlock: ")) else "No such user.")
 
 
+def pick_module(connection):
+    """Ask for a module code and return that module."""
+    module = grades.get_module_by_code(connection, ask("Module code: "))
+    if module is None:
+        raise ValueError("Module not found")
+    return module
+
+
+def view_my_results(connection, user):
+    student = students.get_student_by_user(connection, user["id"])
+    results = grades.get_student_results(connection, student["id"]) if student else []
+    if not results:
+        print("No marks have been recorded for you yet.")
+    for row in results:
+        print(f"  {row['code']:<8}{row['title']:<30}{row['mark']:>6.1f}  {grades.classify(row['mark'])}")
+
+
+def lecturer_list_modules(connection, user):
+    for module in grades.list_modules(connection):
+        print(f"  {module['code']:<8}{module['title']}")
+
+
+def lecturer_record_grade(connection, user):
+    auth.require_role(user, "lecturer")
+    student, module = pick_student(connection), pick_module(connection)
+    action = grades.record_grade(connection, student["id"], module["id"], ask("Mark (0-100): "), user["id"])
+    print(f"Grade {action}.")
+
+
+def lecturer_module_results(connection, user):
+    auth.require_role(user, "lecturer", "admin")
+    module = pick_module(connection)
+    for row in grades.get_module_results(connection, module["id"]):
+        print(f"  {row['student_number']:<6}{row['full_name']:<20}{row['mark']:>6.1f}")
+
+
+def lecturer_upload_csv(connection, user):
+    auth.require_role(user, "lecturer")
+    summary = grades.upload_grades_csv(connection, ask("Path of the CSV file: "), user["id"])
+    print(f"Added: {summary['added']}  Updated: {summary['updated']}  Rejected: {len(summary['rejected'])}")
+    for line_number, reason in summary["rejected"]:
+        print(f"  line {line_number}: {reason}")
+
+
 STUDENT_OPTIONS = [
     ("View my profile", view_my_profile),
+    ("View my results", view_my_results),
 ]
 
-LECTURER_OPTIONS = []
+LECTURER_OPTIONS = [
+    ("List modules", lecturer_list_modules),
+    ("Record a grade", lecturer_record_grade),
+    ("View module results", lecturer_module_results),
+    ("Upload grades from a CSV file", lecturer_upload_csv),
+]
 
 ADMIN_OPTIONS = [
     ("List students", admin_list_students),

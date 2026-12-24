@@ -1,4 +1,4 @@
-"""Create the database with demo accounts, students and modules.
+"""Create the database with demo users, students, modules and marks.
 
 Run once:  python seed_data.py
 The demo passwords are for testing only and must be changed in a real system.
@@ -7,6 +7,7 @@ import os
 
 import auth
 import database
+import grades
 import students
 
 DEMO_ACCOUNTS = [
@@ -28,9 +29,16 @@ DEMO_MODULES = [
     ("COM103", "Software Engineering"),
 ]
 
+DEMO_MARKS = [
+    ("S001", "COM101", 78), ("S001", "COM102", 82), ("S001", "COM103", 71),
+    ("S002", "COM101", 65), ("S002", "COM102", 58), ("S002", "COM103", 62),
+    ("S003", "COM101", 88), ("S003", "COM102", 91),
+    ("S004", "COM101", 35), ("S004", "COM102", 47), ("S004", "COM103", 52),
+]
+
 
 def seed(connection):
-    """Fill an empty database with the demo accounts, students and modules."""
+    """Fill an empty database with the demo data."""
     database.initialise(connection)
     for username, password, role in DEMO_ACCOUNTS:
         auth.create_user(connection, username, password, role)
@@ -39,6 +47,11 @@ def seed(connection):
     for code, title in DEMO_MODULES:
         connection.execute("INSERT INTO modules (code, title) VALUES (?, ?)", (code, title))
     connection.commit()
+    lecturer = connection.execute("SELECT id FROM users WHERE username = 'lecturer1'").fetchone()
+    for number, code, mark in DEMO_MARKS:
+        student = students.get_student_by_number(connection, number)
+        module = grades.get_module_by_code(connection, code)
+        grades.record_grade(connection, student["id"], module["id"], mark, lecturer["id"])
 
 
 if __name__ == "__main__":
