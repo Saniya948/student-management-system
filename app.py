@@ -10,6 +10,7 @@ import auth
 import database
 import students
 import grades
+import reports
 
 def ask(prompt):
     """Read one line of input."""
@@ -150,9 +151,32 @@ def lecturer_upload_csv(connection, user):
         print(f"  line {line_number}: {reason}")
 
 
+def view_my_transcript(connection, user):
+    student = students.get_student_by_user(connection, user["id"])
+    if student is None:
+        print("No student profile is linked to this account.")
+        return
+    print(reports.student_transcript(connection, student["id"]))
+
+
+def show_class_report(connection, user):
+    auth.require_role(user, "lecturer", "admin")
+    module = pick_module(connection)
+    print(reports.format_module_report(module, reports.module_report(connection, module["id"])))
+    if ask("Export to a CSV file? (y/n): ").lower() == "y":
+        path = f"{module['code']}_report.csv"
+        print(f"{reports.export_module_report_csv(connection, module['id'], path)} rows written to {path}")
+
+
+def admin_student_transcript(connection, user):
+    auth.require_role(user, "admin")
+    print(reports.student_transcript(connection, pick_student(connection)["id"]))
+
+
 STUDENT_OPTIONS = [
     ("View my profile", view_my_profile),
     ("View my results", view_my_results),
+    ("View my transcript", view_my_transcript),
 ]
 
 LECTURER_OPTIONS = [
@@ -160,6 +184,7 @@ LECTURER_OPTIONS = [
     ("Record a grade", lecturer_record_grade),
     ("View module results", lecturer_module_results),
     ("Upload grades from a CSV file", lecturer_upload_csv),
+    ("Class report", show_class_report),
 ]
 
 ADMIN_OPTIONS = [
@@ -167,6 +192,8 @@ ADMIN_OPTIONS = [
     ("Add a student", admin_add_student),
     ("Update a student's profile", admin_update_student),
     ("Unlock a user account", admin_unlock_account),
+    ("View a student's transcript", admin_student_transcript),
+    ("Class report", show_class_report),
 ]
 
 MENUS = {"student": STUDENT_OPTIONS, "lecturer": LECTURER_OPTIONS, "admin": ADMIN_OPTIONS}
