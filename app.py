@@ -8,7 +8,7 @@ import sys
 
 import auth
 import database
-
+import students
 
 def ask(prompt):
     """Read one line of input."""
@@ -53,11 +53,70 @@ def run_menu(title, options, connection, user):
             print(f"Error: {error}")
 
 
-STUDENT_OPTIONS = []
+def pick_student(connection):
+    """Ask for a student number and return that student."""
+    student = students.get_student_by_number(connection, ask("Student number: "))
+    if student is None:
+        raise ValueError("Student not found")
+    return student
+
+
+def show_student(student):
+    """Print one student profile."""
+    print(f"  Student number : {student['student_number']}")
+    print(f"  Name           : {student['full_name']}")
+    print(f"  Email          : {student['email']}")
+    print(f"  Programme      : {student['programme']} (year {student['year']})")
+
+
+def view_my_profile(connection, user):
+    student = students.get_student_by_user(connection, user["id"])
+    if student is None:
+        print("No student profile is linked to this account.")
+        return
+    show_student(student)
+
+
+def admin_list_students(connection, user):
+    auth.require_role(user, "admin", "lecturer")
+    for student in students.list_students(connection):
+        print(f"  {student['student_number']:<6}{student['full_name']:<20}{student['programme'] or '':<14}year {student['year']}")
+
+
+def admin_add_student(connection, user):
+    auth.require_role(user, "admin")
+    number, name, email = ask("Student number: "), ask("Full name: "), ask("Email: ")
+    programme, year, username = ask("Programme: "), ask("Year (1-6): "), ask("Username for the student: ")
+    students.add_student(connection, number, name, email, programme, year, username, read_password())
+    print("Student added.")
+
+
+def admin_update_student(connection, user):
+    auth.require_role(user, "admin")
+    student = pick_student(connection)
+    field = ask("Field to change (full_name, email, programme, year): ")
+    value = ask("New value: ")
+    students.update_student(connection, student["id"], **{field: int(value) if field == "year" else value})
+    print("Profile updated.")
+
+
+def admin_unlock_account(connection, user):
+    auth.require_role(user, "admin")
+    print("Account unlocked." if auth.unlock_user(connection, ask("Username to unlock: ")) else "No such user.")
+
+
+STUDENT_OPTIONS = [
+    ("View my profile", view_my_profile),
+]
 
 LECTURER_OPTIONS = []
 
-ADMIN_OPTIONS = []
+ADMIN_OPTIONS = [
+    ("List students", admin_list_students),
+    ("Add a student", admin_add_student),
+    ("Update a student's profile", admin_update_student),
+    ("Unlock a user account", admin_unlock_account),
+]
 
 MENUS = {"student": STUDENT_OPTIONS, "lecturer": LECTURER_OPTIONS, "admin": ADMIN_OPTIONS}
 
