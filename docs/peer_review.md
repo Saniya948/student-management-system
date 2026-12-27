@@ -40,10 +40,21 @@ This round was done by the author with help from an AI assistant and tools (cove
 ### Suggestions not applied (future work)
 Password-change screen; asking for the password twice when adding a student; lecturers limited to their own modules; a history of changed marks.
 
-## 3. Peer review: not completed
-No classmate or other person reviewed this project. My own review is in section 4.
+## 3. Peer review by a classmate
+Reviewer: a classmate (name withheld at their request). Date: 27 December 2026.
 
-An AI assistant (Claude) suggested one fix, which I applied: CSV files saved by Excel as "CSV UTF-8" were refused, so `grades.py` now reads them with `utf-8-sig`. Commit: `Apply review: accept CSV files saved by Excel`. This was an AI suggestion, not a peer review.
+| Question | Classmate's comment |
+|---|---|
+| Good thing | The system is easy to use and has separate menus for lecturers and admins. |
+| Hard to understand | The CSV upload function because it has several steps for checking and saving data. |
+| Wrong input tried | I entered an invalid email address (@). |
+| What happened | The system accepted it and displayed "Profile updated." |
+| Would improve | I would add stronger input validation for email addresses. |
+| Why | It would prevent users from saving incorrect email addresses and keep student records accurate. |
+
+**My response:** I agree. The email weakness also appears in my self-review. I have not changed it yet, so it is listed as future work.
+
+Separately, an AI assistant (Claude) suggested reading CSV files with `utf-8-sig` so that files saved by Excel are accepted. I applied this (commit `Apply review: accept CSV files saved by Excel`). It was not the classmate's suggestion.
 
 ## 4. Self-review by Saniya
 This is my own review, not a peer review. An AI assistant suggested some of the inputs to test.

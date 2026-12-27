@@ -12,7 +12,7 @@ Starting point: the Student Management System as delivered in LO4 (working, with
 | Functions with a docstring | 34 of 47 (72%), none describing arguments, results or errors | **52 of 52 (100%)**, 24 with Args, Returns or Raises |
 | Documentation | README, requirements and diagrams | README, **technical documentation, user guide**, requirements, diagrams, review notes |
 | Delivery pipeline | No automated checks | **GitHub Actions** workflow: style check, tests on Python 3.11, 3.12 and 3.13, coverage of at least 90% |
-| Code review | Individual development only | **Structured review** (checklist, findings, fixes) and my own self-review; no peer review was completed (see the review notes) |
+| Code review | Individual development only | **Structured review** (checklist, findings, fixes), my own self-review and a classmate's peer review (see the review notes) |
 
 ## 2. Why each improvement matters
 | Improvement | Why it matters |
@@ -23,7 +23,7 @@ Starting point: the Student Management System as delivered in LO4 (working, with
 | Docstrings and documentation | A new developer (or the author, months later) can understand what each function needs, returns and raises, and a user can solve common problems without help. |
 | PEP 8 and one style | The code looks the same everywhere, so reviews are about logic, not layout. |
 | Continuous integration | Every push is checked in the same way and in the same clean environment, so a change that breaks the tests or the style is noticed at once, before it is merged. |
-| Self-review and AI suggestion | Trying wrong inputs showed that the email check is weak; an AI suggestion found the Excel CSV problem. |
+| Peer review, self-review and AI suggestion | Trying wrong inputs showed that the email check is weak; an AI suggestion found the Excel CSV problem. |
 
 ## 3. What did not change
 The features and the menus are the same; the quality work did not add features. One naming change was made for clarity (see the review notes).
