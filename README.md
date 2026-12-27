@@ -1,6 +1,6 @@
 # Student Management System
 
-![Run Tests](https://github.com/YOUR-USERNAME/student-management-system/actions/workflows/ci.yml/badge.svg)
+![Run Tests](https://github.com/Saniya948/student-management-system/actions/workflows/ci.yml/badge.svg)
 
 A command-line application for a college to manage student records and give controlled access to academic information. Students, lecturers and administrators log in and see a menu that matches their role.
 
