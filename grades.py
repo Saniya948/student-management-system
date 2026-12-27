@@ -134,7 +134,7 @@ def upload_grades_csv(connection, path, recorded_by):
     """
     summary = {"added": 0, "updated": 0, "rejected": []}
     try:
-        with open(path, newline="", encoding="utf-8") as file:
+        with open(path, newline="", encoding="utf-8-sig") as file:
             reader = csv.DictReader(file)
             missing = REQUIRED_COLUMNS - set(reader.fieldnames or [])
             if missing:
