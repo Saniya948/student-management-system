@@ -10,8 +10,8 @@
 
 How to write feedback: **identify the issue**, **explain the impact**, **suggest a fix**, keep it constructive (say "we could improve this by..."), and **acknowledge strengths** first.
 
-## 2. Review round 1: self-review with automated tools (before the peer review)
-This round was done by the author with help from an AI assistant and tools (coverage.py and pycodestyle). It is **not** the peer review.
+## 2. Review round 1: self-review with automated tools (first round)
+This round was done by the author with help from an AI assistant and tools (coverage.py and pycodestyle). It is **not** a peer review.
 
 ### Strengths
 - Clear three-layer structure: the menus only call the logic modules.
@@ -40,27 +40,10 @@ This round was done by the author with help from an AI assistant and tools (cove
 ### Suggestions not applied (future work)
 Password-change screen; asking for the password twice when adding a student; lecturers limited to their own modules; a history of changed marks.
 
-## 3. Review round 2: peer review (to be completed with a classmate)
-Send the link of the repository (or the pull request) to a classmate and ask them to fill in this table. Ask for at least three comments, and one strength.
+## 3. Peer review: not completed
+No classmate or other person reviewed this project. My own review is in section 4.
 
-| Field | Entry |
-|---|---|
-| Reviewer name | |
-| Date | |
-| What was reviewed (files or pull request) | |
-
-**Strengths noticed:**
-1.
-2.
-
-| # | Issue (identify) | Impact (explain) | Suggested fix | My response and commit |
-|---|---|---|---|---|
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-
-**My response:** for each comment write whether I accepted it, what I changed and the commit message, or why I did not change anything. Apply at least one suggestion in a new commit (for example `Apply peer review: ...`).
-
+An AI assistant (Claude) suggested one fix, which I applied: CSV files saved by Excel as "CSV UTF-8" were refused, so `grades.py` now reads them with `utf-8-sig`. Commit: `Apply review: accept CSV files saved by Excel`. This was an AI suggestion, not a peer review.
 
 ## 4. Self-review by Saniya
 This is my own review, not a peer review. An AI assistant suggested some of the inputs to test.
