@@ -130,6 +130,7 @@ class SeedSafetyTests(unittest.TestCase):
         code, _ = self.run_seed(["--force"])
         self.assertEqual(code, 0)
         connection = database.connect(self.path)
+        self.addCleanup(connection.close)
         count = connection.execute("SELECT COUNT(*) FROM users").fetchone()[0]
         self.assertGreater(count, 0)
 
