@@ -41,7 +41,7 @@ This round was done by the author with help from an AI assistant and tools (cove
 Password-change screen; asking for the password twice when adding a student; lecturers limited to their own modules; a history of changed marks.
 
 ## 3. Peer review by a classmate
-Reviewer: a classmate (name withheld at their request). Date: 27 December 2026.
+Reviewer: a classmate. Date: 27 December 2026.
 
 | Question | Classmate's comment |
 |---|---|
