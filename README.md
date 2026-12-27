@@ -35,7 +35,7 @@ Demo accounts (testing only, change them in a real system):
 - [User guide](docs/user_guide.md): how to use every function and what to do when something goes wrong
 - [Technical documentation](docs/technical_documentation.md): architecture, data model, design decisions, testing, CI and how to extend the system
 - [Requirements](docs/requirements.md), flowcharts and the architecture diagram in `docs/`
-- [Peer review notes](docs/peer_review.md) and [improvement evaluation](docs/improvement_evaluation.md)
+- [Code review notes](docs/peer_review.md) and [improvement evaluation](docs/improvement_evaluation.md)
 
 ## Tests and quality checks
 ```
