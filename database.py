@@ -1,4 +1,10 @@
-"""Database layer: SQLite connection and schema for the Student Management System."""
+"""Database layer: the SQLite connection and the table definitions.
+
+The four tables are ``users``, ``students``, ``modules`` and ``grades``.
+Rules in the schema (``CHECK``, ``UNIQUE`` and ``FOREIGN KEY``) protect the
+data even if a bug in the application code lets a wrong value through.
+"""
+
 import sqlite3
 
 DB_PATH = "student_management.db"
@@ -43,7 +49,16 @@ CREATE TABLE IF NOT EXISTS grades (
 
 
 def connect(path=None):
-    """Open a connection (use ':memory:' for tests). Rows can be read by column name."""
+    """Open a connection to the database.
+
+    Args:
+        path (str, optional): Path of the SQLite file, or ``":memory:"`` for
+            a temporary database (used in the tests). Defaults to DB_PATH.
+
+    Returns:
+        sqlite3.Connection: A connection whose rows can be read by column
+        name, with foreign-key checking switched on.
+    """
     connection = sqlite3.connect(path or DB_PATH)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
@@ -51,6 +66,10 @@ def connect(path=None):
 
 
 def initialise(connection):
-    """Create the tables if they do not exist yet."""
+    """Create the tables if they do not exist yet.
+
+    Args:
+        connection (sqlite3.Connection): An open connection.
+    """
     connection.executescript(SCHEMA)
     connection.commit()
